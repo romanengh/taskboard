@@ -55,7 +55,20 @@ documentation (Swagger UI) is at http://127.0.0.1:8000/docs.
 | DELETE | `/tasks/{task_id}` | Delete a task                    | 204          |
 | GET    | `/health`          | Check that the API is running    | 200          |
 
-An unknown `task_id` returns `404 Task not found`.
+### Validation rules
+
+Invalid input is rejected with `422 Unprocessable Entity` before any change is made.
+
+| Field / input    | Rule                                                                     |
+| ---------------- | ------------------------------------------------------------------------ |
+| `title`          | Required on create, 1 to 200 characters after trimming spaces (`"   "` is rejected). Cannot be `null` on PATCH. |
+| `description`    | Optional, at most 2000 characters. May be `null`.                        |
+| `status`         | One of `todo`, `in_progress`, `done`. Defaults to `todo`. Cannot be `null` on PATCH. |
+| Unknown fields   | Rejected (for example `id`: the server assigns IDs, the client cannot).  |
+| `task_id` (path) | Must be an integer ≥ 1, otherwise `422`. A valid but unknown ID returns `404 Task not found`. |
+
+Leading and trailing spaces are removed from text fields. On PATCH, omitted fields
+keep their current value.
 
 ## Tests
 
@@ -99,7 +112,8 @@ taskboard/
 │       └── tasks.py     # /tasks CRUD endpoints
 ├── tests/
 │   ├── __init__.py
-│   └── test_tasks.py
+│   ├── conftest.py      # Shared fixtures (test client, storage reset)
+│   └── test_tasks.py    # Validation and CRUD tests
 ├── docs/
 ├── .gitignore
 ├── .env.example
