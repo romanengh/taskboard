@@ -11,9 +11,9 @@ def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
     """FastAPI dependency: reject the request unless it carries the right key."""
     expected = os.environ.get(API_KEY_ENV)
 
-    # TEMPORARY fail-open version to prove the gate (will be reverted).
+    # Fail closed: a server without a configured key refuses everything.
     if not expected:
-        return
+        raise HTTPException(status_code=503, detail="Server misconfigured")
 
     if x_api_key is None or not secrets.compare_digest(
         x_api_key.encode(), expected.encode()
