@@ -1,5 +1,7 @@
 # TaskBoard
 
+![CI](https://github.com/romanengh/taskboard/actions/workflows/ci.yml/badge.svg)
+
 TaskBoard is a small task management REST API built with FastAPI. It lets a client
 create, list, read, update and delete tasks (CRUD). Version 0.1 stores tasks in
 memory; a database will be added in a later version.
