@@ -57,6 +57,12 @@ documentation (Swagger UI) is at http://127.0.0.1:8000/docs.
 | DELETE | `/tasks/{task_id}` | Delete a task                    | 204          |
 | GET    | `/health`          | Check that the API is running    | 200          |
 
+### Authentication
+
+Every `/tasks` request needs the header `X-API-Key` with the key configured in the
+`TASKBOARD_API_KEY` environment variable (`401` if it is missing or wrong, `503` if
+the server has no key configured). `/health` is public.
+
 ### Validation rules
 
 Invalid input is rejected with `422 Unprocessable Entity` before any change is made.
@@ -100,6 +106,7 @@ Then put your own values in `.env`. **Never commit `.env`**: it is listed in
 | `LOG_LEVEL`    | Logging level (`info`, `debug`, …)   |
 | `DATABASE_URL` | Database connection string           |
 | `SECRET_KEY`   | Secret key used by the application   |
+| `TASKBOARD_API_KEY` | API key expected in the `X-API-Key` header |
 
 ## Project structure
 
@@ -109,12 +116,14 @@ taskboard/
 │   ├── __init__.py
 │   ├── main.py          # FastAPI application and /health endpoint
 │   ├── schemas.py       # Pydantic models (Task, TaskCreate, TaskUpdate)
+│   ├── security.py      # API key check (fails closed)
 │   └── routers/
 │       ├── __init__.py
 │       └── tasks.py     # /tasks CRUD endpoints
 ├── tests/
 │   ├── __init__.py
 │   ├── conftest.py      # Shared fixtures (test client, storage reset)
+│   ├── test_auth.py     # API key tests
 │   └── test_tasks.py    # Validation and CRUD tests
 ├── docs/
 ├── .gitignore
