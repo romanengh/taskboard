@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 
-from app.routers import tasks
+from app.routers import debug, tasks
 
 app = FastAPI(title="TaskBoard", version="0.1.0")
+app.include_router(debug.router)
 app.include_router(tasks.router)
 
 @app.get("/health")
