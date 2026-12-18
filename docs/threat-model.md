@@ -89,4 +89,4 @@ Yes. SR-1 is verified by the five tests of `tests/test_auth.py`, which run on Py
 
 **6. Which threat did your partner find that we had missed?**
 - Aymen: while reviewing the diagram (PR #7), I noticed two things that were missing: the branch was behind `main` and its checks were red because of it, and flow F1 had to mention the `X-API-Key` header once the API key was in place. Both are fixed.
-- Romane: *to be completed by Romane.*
+- Romane: While reviewing the threat table (PR #7), I found a threat was missing: the API key travels in the `X-API-Key` header of every request (F1), so anyone on the same network can read it if the API is served over plain HTTP, then use it to read, change or delete every task. Nothing enforces HTTPS today. This is an information disclosure threat on F1, to be mitigated in the deployment session by serving the API only over HTTPS.
